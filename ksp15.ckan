@@ -23,7 +23,8 @@
       "name": "Harmony2"
     },
     {
-      "name": "KSPBurst"
+      "name": "KSPBurst-Full",
+      "min_version": "v1.7.4.11"
     },
     {
       "name": "BurstPQS"
