@@ -26,7 +26,7 @@ jobs:
           curl --fail --silent --show-error --location https://api.github.com/repos/KSP-CKAN/CKAN/releases/latest -o /tmp/ckan-release.json
           url=$(jq -er '[.assets[] | select(.name | endswith("_all.deb"))][0].browser_download_url' /tmp/ckan-release.json)
           curl --fail --silent --show-error --location "$url" -o /tmp/ckan.deb
-          sudo apt-get install -y /tmp/ckan.deb
+          sudo apt-get install -y /tmp/ckan.deb libmono-system-componentmodel-composition4.0-cil
           ckan version
       - name: Create clean simulated KSP installation
         run: |
