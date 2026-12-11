@@ -9,7 +9,7 @@
   ],
   "version": "0.2.0",
   "kind": "metapackage",
-  "license": "CC0-1.0",
+  "license": "CC0",
   "ksp_version_min": "1.12.5",
   "ksp_version_max": "1.12.5",
   "depends": [
