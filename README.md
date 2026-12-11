@@ -1,19 +1,38 @@
 # KSP 1.5 — development candidate
 
-**Not released. Do not install yet.** Ubuntu / Steam Proton / ThinkPad T1g RTX 5070. KSP 1.12.5 with both DLCs, 4K AVP, Parallax Continued, Deferred, OPM, Near/Far Future, Kerbal Colonies + EPL and Planetary Base Systems. No Kerbalism, MKS or paid clouds.
+**Not released. Do not install yet.** Ubuntu 26.04 / GOG Windows offline installers / UMU + GE-Proton / ThinkPad T1g RTX 5070. KSP 1.12.5 with both DLCs, 4K AVP, Parallax Continued, Deferred, OPM, Near/Far Future, Kerbal Colonies + EPL and Planetary Base Systems. No Kerbalism, MKS or paid clouds.
 
 ## Quality gates
 
 1. GitHub Actions checks Bash syntax, ShellCheck and JSON, installs the entire candidate in a simulated KSP 1.12.5 game directory, and exports exact installed versions (including transitive dependencies) as a candidate lock artifact. It does not relax KSP version compatibility or bypass CKAN conflicts. It does not test Unity or actual gameplay.
 2. Review the CI logs and exact version lock, including all dependencies. Re-test the lock in a clean simulated instance before promoting it to `ksp15.lock.ckan`.
-3. Real-game smoke test under Proton: boot to main menu, check KSP.log and ModuleManager errors, load stock craft, launch and land on Mun/Minmus, inspect stock and OPM visuals, build colony and mine/process resources, build/launch a craft via EPL, save and reload. Record RAM/VRAM usage and any problems.
+3. Real-game smoke test under standalone UMU + GE-Proton: boot to main menu, check KSP.log and ModuleManager errors, load stock craft, launch and land on Mun/Minmus, inspect stock and OPM visuals, build colony and mine/process resources, build/launch a craft via EPL, save and reload. Record RAM/VRAM usage and any problems.
 4. Only then publish a stable release on main. Keep the approved lock with the release. Never auto-upgrade a working game.
 
-## Installer
+## GOG installation (development candidate, not released)
 
-The development script deliberately refuses to run without the reviewed lock. It requires a clean Steam Windows KSP 1.12.5 installation and both DLCs, and copies it into an isolated staging directory under ~/.local/share/ksp15. Existing Steam files and saves are not modified. It verifies the installed set against the lock before publishing a stable symlink at ~/.local/share/ksp15/game. Failed staging directories remain for diagnosis. No automatic updates or overwrites.
+Purchase KSP 1 and both DLCs (Making History and Breaking Ground) on GOG. In your GOG library download **Windows offline backup installers** for version 1.12.5.03190, ideally English, including every accompanying .bin file. Do not download the Linux version or Galaxy installer. Put all files in ~/Downloads/KSP (or supply a different directory as the first argument).
 
-The final Proton launcher and real-game smoke test are still outstanding. Do not use this as a released installer.
+Once a reviewed lock exists and a stable release is published, clone/download the entire release and run:
+
+```bash
+bash ksp_start.sh
+```
+
+The installer intentionally refuses to run without the reviewed mod lock. It extracts the base game and DLCs with innoextract into an isolated staging directory under ~/.local/share/ksp15, checks the game version and DLC directories, installs only reviewed mod versions via CKAN, and checks the resulting versions before publication. Source installers are not modified. No Steam account, Steam client, GOG Galaxy, Lutris or Heroic is required.
+
+It installs official UMU 1.4.4 Ubuntu 26.04 amd64 packages, downloads candidate GE-Proton11-17 x86_64 from the upstream release with SHA-512 verification, uses a dedicated Wine prefix, and creates a GNOME launcher. UMU downloads its own required container runtime. Vulkan and NVIDIA drivers must be functional. The Proton version is pinned for reproducibility but is not yet validated in-game.
+
+The first-run runtime download needs internet. No automatic game/mod/Proton updates or overwrite of an existing installation. No proprietary game files are stored in GitHub or CI. The GOG extraction layout, UMU installation and actual game launch still require testing with the user's legitimately purchased offline installers. A failed CKAN test is a release blocker.
+
+```text
+~/.local/share/ksp15/
+  game -> staging.XXXXXX/
+  prefix/
+  proton/GE-Proton11-17/
+  logs/launch.log
+  launch.sh
+```
 
 ## Sources
 
