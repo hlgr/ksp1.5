@@ -45,6 +45,9 @@
       "name": "ParallaxContinued"
     },
     {
+      "name": "ParallaxContinued-Terrain-Textures"
+    },
+    {
       "name": "Deferred"
     },
     {
