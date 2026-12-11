@@ -1,5 +1,7 @@
 # KSP 1.5
 
+**Experimental prototype — do not run yet.** The compatibility-tested replacement is being prepared on [develop](https://github.com/hlgr/ksp1.5/tree/develop). No stable release has been approved.
+
 KSP 1.12.5 with betterKSP Full, Kerbal Colonies, Extraplanetary Launchpads and Planetary Base Systems. No Kerbalism or MKS. Target: Ubuntu, Steam Proton, ThinkPad T1g RTX 5070.
 
 ## Install
