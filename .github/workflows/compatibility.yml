@@ -1,0 +1,52 @@
+name: KSP 1.12.5 compatibility
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate manifest and shell
+        run: |
+          bash -n ksp_start.sh
+          python3 -m json.tool ksp15.ckan >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y shellcheck jq
+          shellcheck -S warning ksp_start.sh
+      - name: Install CKAN
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://api.github.com/repos/KSP-CKAN/CKAN/releases/latest -o /tmp/ckan-release.json
+          url=$(jq -er '[.assets[] | select(.name | endswith("_all.deb"))][0].browser_download_url' /tmp/ckan-release.json)
+          curl --fail --silent --show-error --location "$url" -o /tmp/ckan.deb
+          sudo apt-get install -y /tmp/ckan.deb
+          ckan version
+      - name: Create clean simulated KSP installation
+        run: |
+          ckan instance fake ksp15-ci "$RUNNER_TEMP/ksp15" 1.12.5 --game KSP --set-default
+          ckan update --gamedir "$RUNNER_TEMP/ksp15"
+      - name: Resolve and install entire candidate pack
+        run: |
+          set -euo pipefail
+          # Deliberately avoid --headless: it can suppress consistency checks.
+          # Only approve the normal install confirmation; unresolved provider choices must fail.
+          printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15" --no-recommends -c "$GITHUB_WORKSPACE/ksp15.ckan" 2>&1 | tee ckan-install.log
+      - name: Verify installed roots and export exact versions
+        run: |
+          python3 ci/verify.py "$RUNNER_TEMP/ksp15/CKAN/registry.json" ksp15.ckan ksp15.lock.ckan
+      - name: Upload candidate lock and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksp15-ci-results
+          path: |
+            ckan-install.log
+            ksp15.lock.ckan
+          if-no-files-found: warn
