@@ -1,69 +1,68 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-trap 'echo "Installation failed at line $LINENO. Check CKAN output." >&2' ERR
+trap 'echo "Installation failed at line $LINENO; original Steam game is unchanged." >&2' ERR
 [[ $EUID -ne 0 ]] || { echo "Run without sudo."; exit 1; }
-repo="https://raw.githubusercontent.com/hlgr/ksp1.5/main"
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-ksp="${1:-}"
-if [[ -z "$ksp" ]]; then
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+lock="$script_dir/ksp15.lock.ckan"
+[[ -s "$lock" ]] || { echo "No reviewed version lock. Do not install this candidate yet."; exit 1; }
+source_dir="${1:-}"
+target="$HOME/.local/share/ksp15/game"
+if [[ -z "$source_dir" ]]; then
   for root in "$HOME/.local/share/Steam" "$HOME/.steam/steam" "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"; do
-    for lib in "$root"; do
-      candidate="$lib/steamapps/common/Kerbal Space Program"
-      if [[ -f "$candidate/KSP_x64.exe" ]]; then ksp="$candidate"; break 2; fi
-    done
+    candidate="$root/steamapps/common/Kerbal Space Program"
+    if [[ -f "$candidate/KSP_x64.exe" ]]; then source_dir="$candidate"; break; fi
     if [[ -f "$root/steamapps/libraryfolders.vdf" ]]; then
       while IFS= read -r lib; do
         candidate="$lib/steamapps/common/Kerbal Space Program"
-        if [[ -f "$candidate/KSP_x64.exe" ]]; then ksp="$candidate"; break 2; fi
+        if [[ -f "$candidate/KSP_x64.exe" ]]; then source_dir="$candidate"; break 2; fi
       done < <(awk -F '"' '$2=="path" {print $4}' "$root/steamapps/libraryfolders.vdf")
     fi
   done
 fi
-[[ -n "$ksp" && -f "$ksp/KSP_x64.exe" && -d "$ksp/GameData" ]] || { echo 'Install Windows KSP via Steam Proton first, or pass its directory.'; exit 1; }
-ksp=$(realpath "$ksp")
-grep -q '1\.12\.5' "$ksp/readme.txt" || { echo 'KSP 1.12.5 required.'; exit 1; }
-if pgrep -x KSP_x64.exe >/dev/null || pgrep -x KSP.x86_64 >/dev/null; then echo 'Close KSP first.'; exit 1; fi
-echo "Target: $ksp"
-if ! command -v ckan >/dev/null || ! command -v curl >/dev/null || ! command -v python3 >/dev/null; then
-  sudo apt update
-  sudo apt install -y curl python3 ca-certificates
+[[ -n "$source_dir" && -f "$source_dir/KSP_x64.exe" && -d "$source_dir/GameData/Squad" ]] || { echo "Install Windows KSP via Steam Proton first, or pass its directory."; exit 1; }
+source_dir=$(realpath "$source_dir")
+grep -q '1\.12\.5' "$source_dir/readme.txt" || { echo "KSP 1.12.5 required."; exit 1; }
+[[ -d "$source_dir/GameData/SquadExpansion/MakingHistory" && -d "$source_dir/GameData/SquadExpansion/Serenity" ]] || { echo "Both DLCs must be installed."; exit 1; }
+[[ -z $(find "$source_dir/GameData" -mindepth 1 -maxdepth 1 ! -name Squad ! -name SquadExpansion -print -quit) ]] || { echo "Steam source has extra GameData files. Use a clean source."; exit 1; }
+if pgrep -x KSP_x64.exe >/dev/null || pgrep -x KSP.x86_64 >/dev/null; then echo "Close KSP first."; exit 1; fi
+if [[ -e "$target" ]]; then
+  echo "Existing KSP 1.5 installation left unchanged: $target"
+  echo "No automatic updates or overwrites. Review its lock and logs before changing it."
+  exit 0
 fi
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+sudo apt-get update
+sudo apt-get install -y curl ca-certificates python3 rsync
 if ! command -v ckan >/dev/null; then
-  url=$(curl -fsSL https://api.github.com/repos/KSP-CKAN/CKAN/releases/latest | python3 -c 'import json,sys; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith("_all.deb")))')
+  curl -fsSL https://api.github.com/repos/KSP-CKAN/CKAN/releases/latest -o "$tmp/release.json"
+  url=$(python3 -c 'import json,sys; print(next(a["browser_download_url"] for a in json.load(open(sys.argv[1]))["assets"] if a["name"].endswith("_all.deb")))' "$tmp/release.json")
   curl -fsSL "$url" -o "$tmp/ckan.deb"
-  sudo apt install -y "$tmp/ckan.deb"
+  sudo apt-get install -y "$tmp/ckan.deb"
 fi
-backup="$HOME/.local/share/ksp15/backups/$(date +%Y%m%d-%H%M%S)-$$"
-mkdir -p "$backup"
-for item in saves Ships CKAN; do
-  [[ ! -e "$ksp/$item" ]] || cp -a "$ksp/$item" "$backup/"
+mkdir -p "$(dirname "$target")"
+# Keep failed attempts for diagnosis, never overwrite a previous installation.
+stage=$(mktemp -d "$(dirname "$target")/staging.XXXXXX")
+echo "Staging in $stage"
+rsync -a --exclude=/CKAN/ --exclude=/saves/ --exclude=/KSP.log "$source_dir/" "$stage/"
+mkdir -p "$stage/saves"
+for folder in scenarios training; do
+  [[ ! -d "$source_dir/saves/$folder" ]] || cp -a "$source_dir/saves/$folder" "$stage/saves/"
 done
-echo "Backup: $backup"
-cd "$ksp"
-# CKAN detects the current game directory; explicitly use its registered name.
-if ! ckan ksp add KSP15 "$ksp"; then
-  echo 'Registration already exists or failed; verifying selected path.'
-fi
-ckan ksp default KSP15
-# Refuse to install into an unexpected registered instance.
-ckan ksp list
-echo "Confirm that KSP15 points to $ksp."
-read -r -p 'Continue? [y/N] ' answer
-[[ "$answer" =~ ^[yYjJ]$ ]] || exit 1
-script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-if [[ -f "$script_dir/ksp15.ckan" ]]; then cp "$script_dir/ksp15.ckan" "$tmp/pack.ckan"; else curl -fsSL "$repo/ksp15.ckan" -o "$tmp/pack.ckan"; fi
-ckan update
-ckan install -c "$tmp/pack.ckan" --headless --no-recommends
-# Repair only shipped craft, not user saves.
-if [[ -d "$ksp/Ships" ]]; then
-  python3 - "$ksp/Ships" <<'PY'
-import pathlib,re,sys
-for p in pathlib.Path(sys.argv[1]).rglob("*.craft"):
-    s=p.read_bytes()
-    m=re.search(rb"(?m)^version[ \t]*=[ \t]*(\d+)\.(\d+)[^\r\n]*",s)
-    if m and tuple(map(int,m.groups())) < (1,8) and b"name = ModuleControlSurface" in s:
-        p.write_bytes(s[:m.start()]+b"version = 1.12.5"+s[m.end():])
+ckan instance add "KSP15-$(basename "$stage")" "$stage"
+ckan update --gamedir "$stage"
+printf 'y\n' | ckan install --gamedir "$stage" --no-recommends -c "$lock" 2>&1 | tee "$stage/install.log"
+python3 - "$stage/CKAN/registry.json" "$lock" <<'PY'
+import json,sys
+reg=json.load(open(sys.argv[1]))["installed_modules"]
+pack=json.load(open(sys.argv[2]))
+expected={d["name"]:d["version"] for d in pack["depends"]}
+actual={k:v["source_module"]["version"] for k,v in reg.items()
+        if k != pack["identifier"] and v["source_module"].get("kind") != "dlc"}
+if expected != actual:
+    raise SystemExit("Installed versions differ from reviewed lock; refusing to publish installation")
 PY
-fi
-echo 'Done. Launch KSP in Steam using Proton and -force-d3d11 -popupwindow.'
+cp "$lock" "$stage/ksp15.lock.ckan"
+# Keep the registered staging path valid; the stable path is a symlink.
+ln -sT "$stage" "$target"
+echo "Installed at $target. Original Steam installation unchanged."
