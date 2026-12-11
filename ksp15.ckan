@@ -48,6 +48,9 @@
       "name": "ParallaxContinued-Terrain-Textures"
     },
     {
+      "name": "ParallaxContinued-Planet-Textures"
+    },
+    {
       "name": "Deferred"
     },
     {
@@ -255,6 +258,12 @@
     },
     {
       "name": "1ThousandSpecialPlanetPack-Textures"
+    },
+    {
+      "name": "CelestialHarmony"
+    },
+    {
+      "name": "MRKI"
     }
   ]
 }
