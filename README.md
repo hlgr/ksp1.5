@@ -1,26 +1,20 @@
-# KSP 1.5
+# KSP 1.5 — development candidate
 
-KSP 1.12.5 with betterKSP Full, Kerbal Colonies, Extraplanetary Launchpads and Planetary Base Systems. No Kerbalism or MKS. Target: Ubuntu, Steam Proton, ThinkPad T1g RTX 5070.
+**Not released. Do not install yet.** Ubuntu / Steam Proton / ThinkPad T1g RTX 5070. KSP 1.12.5 with both DLCs, 4K AVP, Parallax Continued, Deferred, OPM, Near/Far Future, Kerbal Colonies + EPL and Planetary Base Systems. No Kerbalism, MKS or paid clouds.
 
-## Install
+## Quality gates
 
-Install KSP 1 and both DLCs in Steam, force Proton, launch once and close the game. Steam launch options:
+1. GitHub Actions checks Bash syntax, ShellCheck and JSON, installs the entire candidate in a simulated KSP 1.12.5 game directory, and exports exact installed versions (including transitive dependencies) as a candidate lock artifact. It does not relax KSP version compatibility or bypass CKAN conflicts. It does not test Unity or actual gameplay.
+2. Review the CI logs and exact version lock, including all dependencies. Re-test the lock in a clean simulated instance before promoting it to `ksp15.lock.ckan`.
+3. Real-game smoke test under Proton: boot to main menu, check KSP.log and ModuleManager errors, load stock craft, launch and land on Mun/Minmus, inspect stock and OPM visuals, build colony and mine/process resources, build/launch a craft via EPL, save and reload. Record RAM/VRAM usage and any problems.
+4. Only then publish a stable release on main. Keep the approved lock with the release. Never auto-upgrade a working game.
 
-```sh
-%command% -force-d3d11 -popupwindow
-```
+## Installer
 
-```sh
-wget -O ksp_start.sh https://raw.githubusercontent.com/hlgr/ksp1.5/main/ksp_start.sh
-bash ksp_start.sh
-```
+The development script deliberately refuses to run without the reviewed lock. It requires a clean Steam Windows KSP 1.12.5 installation and both DLCs, and copies it into an isolated staging directory under ~/.local/share/ksp15. Existing Steam files and saves are not modified. It verifies the installed set against the lock before publishing a stable symlink at ~/.local/share/ksp15/game. Failed staging directories remain for diagnosis. No automatic updates or overwrites.
 
-For a custom Steam library, pass the game directory as the first argument. Verify the CKAN instance path at the prompt. The installer modifies the existing Steam installation, backs up saves, Ships and CKAN metadata to ~/.local/share/ksp15/backups, and does not remove existing mods. Use a clean installation for best results. Steam file verification does not remove extra mod files.
+The final Proton launcher and real-game smoke test are still outstanding. Do not use this as a released installer.
 
-## Mods
+## Sources
 
-The manifest is based on [betterKSP](https://github.com/LckyLke/betterKSP), with additional colony modules. CKAN resolves dependencies. Free Astronomer's Visual Pack is used; paid volumetric clouds are not included. Do not layer them over AVP without checking compatibility.
-
-## Status
-
-Initial version; not yet tested on the target machine. Mod identifiers for the colony packages were checked against CKAN metadata, but the complete dependency resolution and in-game compatibility remain untested. Start a new science-mode save after successful installation. This is not a full game backup or a rollback tool.
+Based on [betterKSP](https://github.com/LckyLke/betterKSP). See [CKAN](https://github.com/KSP-CKAN/CKAN) and [Parallax Continued](https://github.com/Gameslinx/Parallax-Continued). Parallax/Deferred may have version-dependent conflicts; do not bypass the solver. CI uses the current CKAN release; the approved game mod versions will be locked separately.
