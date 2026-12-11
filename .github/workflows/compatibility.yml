@@ -23,9 +23,9 @@ jobs:
       - name: Install CKAN
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location https://api.github.com/repos/KSP-CKAN/CKAN/releases/latest -o /tmp/ckan-release.json
-          url=$(jq -er '[.assets[] | select(.name | endswith("_all.deb"))][0].browser_download_url' /tmp/ckan-release.json)
-          curl --fail --silent --show-error --location "$url" -o /tmp/ckan.deb
+          # Pin the upstream asset to avoid unauthenticated release API rate limits.
+          curl --fail --silent --show-error --location --retry 3 https://github.com/KSP-CKAN/CKAN/releases/download/v1.36.4/ckan_1.36.4.26132_all.deb -o /tmp/ckan.deb
+          echo '453063c76bcc2fb87b1ac4c7fc2f8cb582453364079ff1eccffd31dc917da9c1  /tmp/ckan.deb' | sha256sum -c -
           sudo apt-get install -y /tmp/ckan.deb libmono-system-componentmodel-composition4.0-cil
           ckan version
       - name: Create clean simulated KSP installation
