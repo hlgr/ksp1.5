@@ -38,6 +38,11 @@ jobs:
           # The stock provider has no dependency on Scatterer itself.
           # Resolve it first to avoid the virtual provider prompt in the full pack.
           printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15" --no-recommends Scatterer-sunflare 2>&1 | tee ckan-sunflare.log
+      - name: Install explicit stock Scatterer config first
+        run: |
+          set -euo pipefail
+          # Default config is independent of Scatterer and compatible with KSP 1.12.5.
+          printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15" --no-recommends Scatterer-config 2>&1 | tee ckan-scatterer-config.log
       - name: Resolve and install entire candidate pack
         run: |
           set -euo pipefail
@@ -55,5 +60,6 @@ jobs:
           path: |
             ckan-install.log
             ckan-sunflare.log
+            ckan-scatterer-config.log
             ksp15.lock.ckan
           if-no-files-found: warn
