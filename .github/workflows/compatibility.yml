@@ -32,6 +32,12 @@ jobs:
         run: |
           ckan instance fake ksp15-ci "$RUNNER_TEMP/ksp15" 1.12.5 --game KSP --set-default
           ckan update --gamedir "$RUNNER_TEMP/ksp15"
+      - name: Install explicit stock Sunflare provider first
+        run: |
+          set -euo pipefail
+          # The stock provider has no dependency on Scatterer itself.
+          # Resolve it first to avoid the virtual provider prompt in the full pack.
+          printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15" --no-recommends Scatterer-sunflare 2>&1 | tee ckan-sunflare.log
       - name: Resolve and install entire candidate pack
         run: |
           set -euo pipefail
@@ -48,5 +54,6 @@ jobs:
           name: ksp15-ci-results
           path: |
             ckan-install.log
+            ckan-sunflare.log
             ksp15.lock.ckan
           if-no-files-found: warn
