@@ -7,10 +7,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Validate manifest and shell
@@ -52,6 +53,26 @@ jobs:
       - name: Verify installed roots and export exact versions
         run: |
           python3 ci/verify.py "$RUNNER_TEMP/ksp15/CKAN/registry.json" ksp15.ckan ksp15.lock.ckan
+      - name: Download previously verified candidate lock
+        uses: actions/download-artifact@v4
+        with:
+          name: ksp15-ci-results
+          run-id: 48949990400
+          github-token: ${{ github.token }}
+          path: replay-input
+      - name: Replay exact candidate in a second clean instance
+        run: |
+          set -euo pipefail
+          lock="$GITHUB_WORKSPACE/replay-input/ksp15.lock.ckan"
+          ckan instance fake ksp15-replay "$RUNNER_TEMP/ksp15-replay" 1.12.5 --game KSP
+          ckan update --gamedir "$RUNNER_TEMP/ksp15-replay"
+          for id in Scatterer-sunflare Scatterer-config; do
+            version=$(jq -er --arg id "$id" '.depends[] | select(.name == $id) | .version' "$lock")
+            printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15-replay" --no-recommends "$id=$version" 2>&1 | tee -a ckan-replay.log
+          done
+          printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15-replay" --no-recommends -c "$lock" 2>&1 | tee -a ckan-replay.log
+          python3 ci/verify.py "$RUNNER_TEMP/ksp15-replay/CKAN/registry.json" ksp15.ckan replay.lock.ckan
+          python3 -c 'import json,sys; a,b=[json.load(open(p))["depends"] for p in sys.argv[1:]]; assert a==b, "Exact replay differs from candidate"; print("Exact replay verified:",len(a),"versions")' "$lock" replay.lock.ckan
       - name: Upload candidate lock and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,4 +83,6 @@ jobs:
             ckan-sunflare.log
             ckan-scatterer-config.log
             ksp15.lock.ckan
+            ckan-replay.log
+            replay.lock.ckan
           if-no-files-found: warn
