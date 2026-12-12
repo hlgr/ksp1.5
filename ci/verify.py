@@ -27,7 +27,7 @@ lock["name"] = pack["name"] + " (candidate lock)"
 lock["depends"] = [
     {"name": key, "version": module["version"]}
     for key, module in sorted(modules.items())
-    if key != pack["identifier"] and module.get("kind") != "dlc"
+    if key not in (pack["identifier"], lock["identifier"]) and module.get("kind") != "dlc"
 ]
 if not lock["depends"] or any(not isinstance(d["version"], str) for d in lock["depends"]):
     raise SystemExit("Unexpected CKAN registry version format")
