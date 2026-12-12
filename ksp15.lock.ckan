@@ -1,0 +1,480 @@
+{
+  "spec_version": "v1.34",
+  "identifier": "KSP15Locked",
+  "name": "KSP 1.5 (candidate lock)",
+  "abstract": "Candidate KSP 1.12.5 modpack: colonies and modern graphics, without life support.",
+  "author": [
+    "hlgr",
+    "LckyLke"
+  ],
+  "version": "0.2.0",
+  "kind": "metapackage",
+  "license": "CC0",
+  "ksp_version_min": "1.12.5",
+  "ksp_version_max": "1.12.5",
+  "depends": [
+    {
+      "name": "AVP-4kTextures",
+      "version": "v1.13"
+    },
+    {
+      "name": "AstronomersVisualPack",
+      "version": "3:v4.13"
+    },
+    {
+      "name": "AtmosphereAutopilot",
+      "version": "v1.6.1"
+    },
+    {
+      "name": "B9PartSwitch",
+      "version": "v2.21.0.4"
+    },
+    {
+      "name": "BackgroundResourceProcessing",
+      "version": "0.3.4"
+    },
+    {
+      "name": "Benjee10-SharedAssets",
+      "version": "v0.3.0"
+    },
+    {
+      "name": "BetterTimeWarpCont",
+      "version": "2.3.14.2"
+    },
+    {
+      "name": "BurstPQS",
+      "version": "1.0.36"
+    },
+    {
+      "name": "Chatterer",
+      "version": "0.9.99"
+    },
+    {
+      "name": "ClickThroughBlocker",
+      "version": "1:2.1.10.23"
+    },
+    {
+      "name": "CommunityCategoryKit",
+      "version": "v112.0.1"
+    },
+    {
+      "name": "CommunityResourcePack",
+      "version": "v112.0.1"
+    },
+    {
+      "name": "CommunityTechTree",
+      "version": "1:3.4.5"
+    },
+    {
+      "name": "CommunityTerrainTexturePack",
+      "version": "1:1.0.5"
+    },
+    {
+      "name": "CryoEngines",
+      "version": "1:2.0.8"
+    },
+    {
+      "name": "CryoTanks",
+      "version": "1.6.7"
+    },
+    {
+      "name": "CryoTanks-Core",
+      "version": "1.6.7"
+    },
+    {
+      "name": "CustomPreLaunchChecks",
+      "version": "1.8.1.1"
+    },
+    {
+      "name": "Deferred",
+      "version": "1.3.5.0"
+    },
+    {
+      "name": "DeployableEngines",
+      "version": "1.3.1"
+    },
+    {
+      "name": "DistantObject",
+      "version": "v2.2.1.8"
+    },
+    {
+      "name": "DistantObject-default",
+      "version": "v2.2.1.8"
+    },
+    {
+      "name": "DockingPortAlignmentIndicator",
+      "version": "6.13.1.0"
+    },
+    {
+      "name": "DynamicBatteryStorage",
+      "version": "2:2.3.7.0"
+    },
+    {
+      "name": "EasyVesselSwitch",
+      "version": "2.3"
+    },
+    {
+      "name": "EditorExtensionsRedux",
+      "version": "3.4.7"
+    },
+    {
+      "name": "EnvironmentalVisualEnhancements",
+      "version": "3:1.11.7.2"
+    },
+    {
+      "name": "ExtraPlanetaryLaunchpads",
+      "version": "6.99.3.0"
+    },
+    {
+      "name": "FarFutureTechnologies",
+      "version": "1.4.2"
+    },
+    {
+      "name": "Firefly",
+      "version": "1.0.6"
+    },
+    {
+      "name": "FireflyAPI",
+      "version": "1.0.0.0"
+    },
+    {
+      "name": "FreeIva",
+      "version": "0.2.20.2"
+    },
+    {
+      "name": "HabTechProps",
+      "version": "v0.2.0"
+    },
+    {
+      "name": "HangerExtenderExtended",
+      "version": "3.6.1"
+    },
+    {
+      "name": "Harmony2",
+      "version": "2.2.1.0"
+    },
+    {
+      "name": "HeatControl",
+      "version": "0.6.2"
+    },
+    {
+      "name": "HullcamVDSContinued",
+      "version": "0.2.2.6"
+    },
+    {
+      "name": "KAS",
+      "version": "1.12"
+    },
+    {
+      "name": "KSPBurst",
+      "version": "v1.7.4.11"
+    },
+    {
+      "name": "KSPBurst-Lite",
+      "version": "v1.7.4.15"
+    },
+    {
+      "name": "KSPCommunityFixes",
+      "version": "1:1.41.1"
+    },
+    {
+      "name": "KSPTextureLoader",
+      "version": "1.0.47"
+    },
+    {
+      "name": "KerbalActuators",
+      "version": "v1.9.0"
+    },
+    {
+      "name": "KerbalAtomics",
+      "version": "1:1.3.4"
+    },
+    {
+      "name": "KerbalColonies",
+      "version": "v1.5.1"
+    },
+    {
+      "name": "KerbalColoniesExtraplanetaryLaunchpadsConfig",
+      "version": "v1.3.0"
+    },
+    {
+      "name": "KerbalEngineerRedux",
+      "version": "1.1.9.5"
+    },
+    {
+      "name": "KerbalKonstructs",
+      "version": "v1.12.3.0"
+    },
+    {
+      "name": "KerbalPlanetaryBaseSystems",
+      "version": "v1.6.16"
+    },
+    {
+      "name": "Kopernicus",
+      "version": "2:release-1.12.1-257"
+    },
+    {
+      "name": "MechJeb2",
+      "version": "2.15.4.0"
+    },
+    {
+      "name": "ModularFlightIntegrator",
+      "version": "1.3.0.0"
+    },
+    {
+      "name": "ModularLaunchPads",
+      "version": "2.9.1"
+    },
+    {
+      "name": "ModuleManager",
+      "version": "4.3.0"
+    },
+    {
+      "name": "NearFutureAeronautics",
+      "version": "2.1.2"
+    },
+    {
+      "name": "NearFutureConstruction",
+      "version": "1.3.3"
+    },
+    {
+      "name": "NearFutureElectrical",
+      "version": "2.0.1"
+    },
+    {
+      "name": "NearFutureElectrical-Core",
+      "version": "2.0.1"
+    },
+    {
+      "name": "NearFutureExploration",
+      "version": "1.1.3"
+    },
+    {
+      "name": "NearFutureLaunchVehicles",
+      "version": "2.2.2"
+    },
+    {
+      "name": "NearFutureProps",
+      "version": "1:0.7.2"
+    },
+    {
+      "name": "NearFuturePropulsion",
+      "version": "1.3.6"
+    },
+    {
+      "name": "NearFutureSolar",
+      "version": "1.3.3"
+    },
+    {
+      "name": "NearFutureSolar-Core",
+      "version": "1.3.3"
+    },
+    {
+      "name": "NearFutureSpacecraft",
+      "version": "1.4.6"
+    },
+    {
+      "name": "OuterParallax",
+      "version": "0.7.1"
+    },
+    {
+      "name": "OuterParallax-OPM",
+      "version": "0.7.1"
+    },
+    {
+      "name": "OuterPlanetsMod",
+      "version": "2:2.2.12"
+    },
+    {
+      "name": "ParallaxContinued",
+      "version": "1.1.2"
+    },
+    {
+      "name": "ParallaxContinued-Planet-Textures",
+      "version": "1.0.3"
+    },
+    {
+      "name": "ParallaxContinued-Scatter-Textures",
+      "version": "1.1.1"
+    },
+    {
+      "name": "ParallaxContinued-Terrain-Textures",
+      "version": "1.1.1"
+    },
+    {
+      "name": "Paraterraforming",
+      "version": "0.2"
+    },
+    {
+      "name": "PhysicsRangeExtender",
+      "version": "1.21.0"
+    },
+    {
+      "name": "PlanetsideExplorationTechnologies",
+      "version": "1.0.2"
+    },
+    {
+      "name": "RCSBuildAid",
+      "version": "v1.0.6"
+    },
+    {
+      "name": "RasterPropMonitor",
+      "version": "1:v1.1.0.1"
+    },
+    {
+      "name": "RasterPropMonitor-Core",
+      "version": "1:v1.1.0.1"
+    },
+    {
+      "name": "ReStock",
+      "version": "1.5.1"
+    },
+    {
+      "name": "ReStockPlus",
+      "version": "1.5.1"
+    },
+    {
+      "name": "RocketSoundEnhancement",
+      "version": "0.9.13"
+    },
+    {
+      "name": "RocketSoundEnhancement-Config-Default",
+      "version": "1.3.1"
+    },
+    {
+      "name": "SCANsat",
+      "version": "v22.2"
+    },
+    {
+      "name": "Scatterer",
+      "version": "3:v0.0878"
+    },
+    {
+      "name": "Scatterer-config",
+      "version": "3:v0.0878"
+    },
+    {
+      "name": "Scatterer-sunflare",
+      "version": "3:v0.0878"
+    },
+    {
+      "name": "Shabby",
+      "version": "0.4.2"
+    },
+    {
+      "name": "Shaddy",
+      "version": "v2.5"
+    },
+    {
+      "name": "ShipEffectsContinued",
+      "version": "1.0.13"
+    },
+    {
+      "name": "SpaceDust",
+      "version": "0.5.5"
+    },
+    {
+      "name": "SpaceTuxLibrary",
+      "version": "0.0.10.1"
+    },
+    {
+      "name": "SpaceXLegs",
+      "version": "2.9.3"
+    },
+    {
+      "name": "StagedAnimation",
+      "version": "v2.0"
+    },
+    {
+      "name": "StationPartsExpansionRedux",
+      "version": "2.0.11"
+    },
+    {
+      "name": "StockWaterfallEffects",
+      "version": "0.8.0"
+    },
+    {
+      "name": "StockalikeStructures",
+      "version": "0.0.12"
+    },
+    {
+      "name": "SystemHeat",
+      "version": "0.9.1"
+    },
+    {
+      "name": "TUFX",
+      "version": "1.1.1"
+    },
+    {
+      "name": "TexturesUnlimited",
+      "version": "1.6.4.30"
+    },
+    {
+      "name": "ToolbarController",
+      "version": "1:0.1.9.15"
+    },
+    {
+      "name": "TrackingStationEvolved",
+      "version": "2:1.0.9.2"
+    },
+    {
+      "name": "Trajectories",
+      "version": "v2.4.5.6"
+    },
+    {
+      "name": "TransferWindowPlanner",
+      "version": "v1.8.0.0"
+    },
+    {
+      "name": "TweakScaleRescaled",
+      "version": "3.3.2.1"
+    },
+    {
+      "name": "TweakScaleRescaled-Redist",
+      "version": "3.3.2.1"
+    },
+    {
+      "name": "VABOrganizer",
+      "version": "1.2.0"
+    },
+    {
+      "name": "VertexHeightOblateAdvanced",
+      "version": "1.1.4"
+    },
+    {
+      "name": "VertexMitchellNetravaliHeightMap",
+      "version": "0.3"
+    },
+    {
+      "name": "Waterfall",
+      "version": "0.11.0"
+    },
+    {
+      "name": "xScienceContinued",
+      "version": "6.0.4"
+    }
+  ],
+  "conflicts": [
+    {
+      "name": "Kerbalism"
+    },
+    {
+      "name": "USI-LS"
+    },
+    {
+      "name": "UKS"
+    },
+    {
+      "name": "SimpleConstruction"
+    },
+    {
+      "name": "1ThousandSpecialPlanetPack-Textures"
+    },
+    {
+      "name": "CelestialHarmony"
+    },
+    {
+      "name": "MRKI"
+    }
+  ]
+}
