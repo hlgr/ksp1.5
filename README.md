@@ -43,13 +43,15 @@ The first-run runtime download needs internet. No automatic game/mod/Proton upda
 
 The launcher requests the Performance profile during play where available. It uses a profile hold on systems with `powerprofilesctl launch`. On older systems it saves and restores the previous profile around gameplay.
 
-For the tested graphics settings, start KSP once to generate `settings.cfg`, quit the game, then run this from `~/git/ksp1.5`:
+During a fresh install, `ksp_start.sh` applies the tested graphics settings before publishing the installation. If the GOG files lack `settings.cfg`, the installer starts the staged game once to let KSP generate it. Wait for the main menu and quit KSP so installation can finish.
+
+To reapply the settings separately, close KSP and run this from `~/git/ksp1.5`:
 
 ```bash
 python3 ksp_graphics.py
 ```
 
-You can pass a different `settings.cfg` path explicitly. The command applies 1920 × 1200 fullscreen, 150% UI scale, maximum texture quality (`TEXTURE_QUALITY = 0`), Terrain High, the observed FSAA-off value (`ANTI_ALIASING = 1`), and a 120 FPS limit. Parallax settings stay as installed. Installation and launch never apply the graphics command automatically.
+You can pass a different `settings.cfg` path explicitly. The command applies 1920 × 1200 fullscreen, 150% UI scale, maximum texture quality (`TEXTURE_QUALITY = 0`), Terrain High, the observed FSAA-off value (`ANTI_ALIASING = 1`), and a 120 FPS limit. Parallax settings stay as installed. Rerunning the installer leaves an existing installation alone. Normal game launches keep your current settings.
 
 ## Sources
 
