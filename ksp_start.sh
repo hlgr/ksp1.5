@@ -7,7 +7,7 @@ lock="$script_dir/ksp15.lock.ckan"
 [[ -s "$lock" ]] || { echo "No reviewed version lock. Do not install this candidate yet."; exit 1; }
 root="$HOME/.local/share/ksp15"
 target="$root/game"
-installers="${1:-$HOME/Downloads/KSP}"
+installers="${1:-$HOME/Downloads}"
 [[ -d "$installers" ]] || { echo "Place the Windows GOG installers and all .bin files in $installers"; exit 1; }
 installers=$(realpath "$installers")
 # Exactly one installer for each product; reject ambiguous versions.
