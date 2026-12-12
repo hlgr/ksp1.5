@@ -32,7 +32,8 @@ if [[ -e "$target" || -L "$target" ]]; then
 fi
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-sudo apt-get update
+bash "$script_dir/ksp_ubuntu_first.sh"
+ckan="$HOME/.local/bin/ckan"
 sudo apt-get install -y curl ca-certificates python3 rsync innoextract libvulkan1 vulkan-tools
 # Install official Ubuntu 26.04 UMU packages; no Steam dependency.
 umu_ver=1.4.4
@@ -45,13 +46,6 @@ if ! command -v umu-run >/dev/null || ! umu-run --version 2>&1 | grep -Fq "$umu_
 fi
 command -v umu-run >/dev/null
 vulkaninfo --summary >"$tmp/vulkan.log" 2>&1 || { cat "$tmp/vulkan.log"; echo "Vulkan unavailable; check graphics drivers."; exit 1; }
-# Use the CKAN release verified by the exact replay CI.
-if ! command -v ckan >/dev/null || ! ckan version 2>&1 | grep -Fq '1.36.4'; then
-  curl -fsSL --retry 3 https://github.com/KSP-CKAN/CKAN/releases/download/v1.36.4/ckan_1.36.4.26132_all.deb -o "$tmp/ckan.deb"
-  echo "453063c76bcc2fb87b1ac4c7fc2f8cb582453364079ff1eccffd31dc917da9c1  $tmp/ckan.deb" | sha256sum -c -
-  sudo apt-get install -y "$tmp/ckan.deb" libmono-system-componentmodel-composition4.0-cil
-fi
-ckan version 2>&1 | grep -F '1.36.4'
 mkdir -p "$(dirname "$target")"
 # Keep failed attempts for diagnosis, never overwrite a previous installation.
 stage=$(mktemp -d "$(dirname "$target")/staging.XXXXXX")
@@ -83,14 +77,14 @@ grep -q '1\.12\.5' "$stage/readme.txt" || { echo "KSP 1.12.5 required."; exit 1;
 [[ -d "$stage/GameData/SquadExpansion/MakingHistory" && -d "$stage/GameData/SquadExpansion/Serenity" ]] || { echo "Both DLCs must be extracted."; exit 1; }
 [[ -z $(find "$stage/GameData" -mindepth 1 -maxdepth 1 ! -name Squad ! -name SquadExpansion -print -quit) ]] || { echo "Unexpected GameData content."; exit 1; }
 mkdir -p "$stage/saves"
-ckan instance add "KSP15-$(basename "$stage")" "$stage"
-ckan update --gamedir "$stage"
+"$ckan" instance add "KSP15-$(basename "$stage")" "$stage"
+"$ckan" update --gamedir "$stage"
 # Match the exact replay order proven in CI.
 for id in Scatterer-sunflare Scatterer-config; do
   version=$(python3 -c 'import json,sys; print(next(d["version"] for d in json.load(open(sys.argv[1]))["depends"] if d["name"] == sys.argv[2]))' "$lock" "$id")
-  printf 'y\n' | ckan install --gamedir "$stage" --no-recommends "$id=$version" 2>&1 | tee -a "$stage/install.log"
+  printf 'y\n' | "$ckan" install --gamedir "$stage" --no-recommends "$id=$version" 2>&1 | tee -a "$stage/install.log"
 done
-printf 'y\n' | ckan install --gamedir "$stage" --no-recommends -c "$lock" 2>&1 | tee -a "$stage/install.log"
+printf 'y\n' | "$ckan" install --gamedir "$stage" --no-recommends -c "$lock" 2>&1 | tee -a "$stage/install.log"
 python3 - "$stage/CKAN/registry.json" "$lock" <<'PY'
 import json,sys
 reg=json.load(open(sys.argv[1]))["installed_modules"]

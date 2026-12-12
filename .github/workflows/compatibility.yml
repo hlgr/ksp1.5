@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -16,7 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate manifest and shell
         run: |
-          bash -n ksp_start.sh
+          for script in ksp_ubuntu_first.sh ksp_start.sh launch.sh; do
+            bash -n "$script"
+          done
+          python3 -m py_compile ksp_graphics.py
+          python3 -m json.tool ksp15.lock.ckan >/dev/null
           python3 -m json.tool ksp15.ckan >/dev/null
           # Microsoft packages are not needed for this Mono-based CI job.
           # Disable only the runner's dedicated Microsoft source files (403 in previous run).
@@ -29,7 +32,7 @@ jobs:
           done
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get install -y shellcheck jq
-          shellcheck -S warning ksp_start.sh
+          shellcheck -S warning ksp_ubuntu_first.sh ksp_start.sh launch.sh
       - name: Install CKAN
         run: |
           set -euo pipefail
@@ -61,18 +64,11 @@ jobs:
           printf 'y\n' | ckan install --gamedir "$RUNNER_TEMP/ksp15" --no-recommends -c "$GITHUB_WORKSPACE/ksp15.ckan" 2>&1 | tee ckan-install.log
       - name: Verify installed roots and export exact versions
         run: |
-          python3 ci/verify.py "$RUNNER_TEMP/ksp15/CKAN/registry.json" ksp15.ckan ksp15.lock.ckan
-      - name: Download previously verified candidate lock
-        uses: actions/download-artifact@v4
-        with:
-          name: ksp15-ci-results
-          run-id: 48949990400
-          github-token: ${{ github.token }}
-          path: replay-input
+          python3 ci/verify.py "$RUNNER_TEMP/ksp15/CKAN/registry.json" ksp15.ckan candidate.lock.ckan
       - name: Replay exact candidate in a second clean instance
         run: |
           set -euo pipefail
-          lock="$GITHUB_WORKSPACE/replay-input/ksp15.lock.ckan"
+          lock="$GITHUB_WORKSPACE/ksp15.lock.ckan"
           ckan instance fake ksp15-replay "$RUNNER_TEMP/ksp15-replay" 1.12.5 --game KSP
           ckan update --gamedir "$RUNNER_TEMP/ksp15-replay"
           for id in Scatterer-sunflare Scatterer-config; do
@@ -91,7 +87,7 @@ jobs:
             ckan-install.log
             ckan-sunflare.log
             ckan-scatterer-config.log
-            ksp15.lock.ckan
+            candidate.lock.ckan
             ckan-replay.log
             replay.lock.ckan
           if-no-files-found: warn
