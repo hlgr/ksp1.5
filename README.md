@@ -1,28 +1,56 @@
-# KSP 1.5
+# KSP 1.5 — development candidate
 
-**Experimental prototype — do not run yet.** The compatibility-tested replacement is being prepared on [develop](https://github.com/hlgr/ksp1.5/tree/develop). No stable release has been approved.
+**Not released. Do not install yet.** Ubuntu 26.04 / GOG Windows offline installers / UMU + GE-Proton / ThinkPad T1g RTX 5070. KSP 1.12.5 with both DLCs, 4K AVP, Parallax Continued, Deferred, OPM, Near/Far Future, Kerbal Colonies + EPL and Planetary Base Systems. No Kerbalism, MKS or paid clouds.
 
-KSP 1.12.5 with betterKSP Full, Kerbal Colonies, Extraplanetary Launchpads and Planetary Base Systems. No Kerbalism or MKS. Target: Ubuntu, Steam Proton, ThinkPad T1g RTX 5070.
+## Quality gates
 
-## Install
+1. GitHub Actions checks Bash syntax, ShellCheck and JSON, installs the entire candidate in a simulated KSP 1.12.5 game directory, and exports exact installed versions (including transitive dependencies) as a candidate lock artifact. It does not relax KSP version compatibility or bypass CKAN conflicts. It does not test Unity or actual gameplay.
+2. Review the CI logs and exact version lock, including all dependencies. Re-test the lock in a clean simulated instance before promoting it to `ksp15.lock.ckan`.
+3. Real-game smoke test under standalone UMU + GE-Proton: boot to main menu, check KSP.log and ModuleManager errors, load stock craft, launch and land on Mun/Minmus, inspect stock and OPM visuals, build colony and mine/process resources, build/launch a craft via EPL, save and reload. Record RAM/VRAM usage and any problems.
+4. Only then publish a stable release on main. Keep the approved lock with the release. Never auto-upgrade a working game.
 
-Install KSP 1 and both DLCs in Steam, force Proton, launch once and close the game. Steam launch options:
+## GOG installation (development candidate, not released)
 
-```sh
-%command% -force-d3d11 -popupwindow
-```
+Purchase KSP 1 and both DLCs (Making History and Breaking Ground) on GOG. In your GOG library download **Windows offline backup installers** for version 1.12.5.03190, ideally English, including every accompanying .bin file. Do not download the Linux version or Galaxy installer. Put all files in `~/Downloads` (or supply a different directory as the first argument).
 
-```sh
-wget -O ksp_start.sh https://raw.githubusercontent.com/hlgr/ksp1.5/main/ksp_start.sh
+Once a stable release is published, clone it under `~/git` and run the installer as your regular user:
+
+```bash
+mkdir -p ~/git
+git clone https://github.com/hlgr/ksp1.5.git ~/git/ksp1.5
+cd ~/git/ksp1.5
 bash ksp_start.sh
 ```
 
-For a custom Steam library, pass the game directory as the first argument. Verify the CKAN instance path at the prompt. The installer modifies the existing Steam installation, backs up saves, Ships and CKAN metadata to ~/.local/share/ksp15/backups, and does not remove existing mods. Use a clean installation for best results. Steam file verification does not remove extra mod files.
+The installer intentionally refuses to run without the reviewed mod lock. It extracts the base game and DLCs with innoextract into an isolated staging directory under ~/.local/share/ksp15, checks the game version and DLC directories, installs only reviewed mod versions via CKAN, and checks the resulting versions before publication. Source installers are not modified. No Steam account, Steam client, GOG Galaxy, Lutris or Heroic is required.
 
-## Mods
+On Ubuntu 26.04, the installer calls `ksp_ubuntu_first.sh` to install Mono and libgdiplus. You can also run it separately with `bash ksp_ubuntu_first.sh`. It verifies the SHA-256 of the official standalone CKAN 1.36.4 download and installs the wrapper at `~/.local/bin/ckan`. It links Mono’s `~/.config/.mono/new-certs/Trust` to `/etc/ssl/certs` when no trust store exists and preserves any existing store.
 
-The manifest is based on [betterKSP](https://github.com/LckyLke/betterKSP), with additional colony modules. CKAN resolves dependencies. Free Astronomer's Visual Pack is used; paid volumetric clouds are not included. Do not layer them over AVP without checking compatibility.
+It installs official UMU 1.4.4 Ubuntu 26.04 amd64 packages, downloads candidate GE-Proton11-17 x86_64 from the upstream release with SHA-512 verification, uses a dedicated Wine prefix, and creates a GNOME launcher. UMU downloads its own required container runtime. Vulkan and NVIDIA drivers must be functional. The Proton version is pinned for reproducibility but is not yet validated in-game.
 
-## Status
+The first-run runtime download needs internet. No automatic game/mod/Proton updates or overwrite of an existing installation. No proprietary game files are stored in GitHub or CI. The GOG extraction layout, UMU installation and actual game launch still require testing with the user's legitimately purchased offline installers. A failed CKAN test is a release blocker.
 
-Initial version; not yet tested on the target machine. Mod identifiers for the colony packages were checked against CKAN metadata, but the complete dependency resolution and in-game compatibility remain untested. Start a new science-mode save after successful installation. This is not a full game backup or a rollback tool.
+```text
+~/.local/share/ksp15/
+  game -> staging.XXXXXX/
+  prefix/
+  proton/GE-Proton11-17/
+  logs/launch.log
+  launch.sh
+```
+
+## Power profile and graphics
+
+The launcher requests the Performance profile during play where available. It uses a profile hold on systems with `powerprofilesctl launch`. On older systems it saves and restores the previous profile around gameplay.
+
+Start KSP once so it can generate `settings.cfg`, then quit the game. To apply the tested graphics settings, run this from `~/git/ksp1.5`:
+
+```bash
+bash ksp_settings.sh
+```
+
+You can pass a different `settings.cfg` path as the first argument. The script applies 1920 × 1200 fullscreen, 150% UI scale, maximum texture quality (`TEXTURE_QUALITY = 0`), Terrain High, the observed FSAA-off value (`ANTI_ALIASING = 1`), and a 120 FPS limit. Parallax settings stay as installed. Installation and normal launches leave your graphics settings alone.
+
+## Sources
+
+Based on [betterKSP](https://github.com/LckyLke/betterKSP). See [CKAN](https://github.com/KSP-CKAN/CKAN) and [Parallax Continued](https://github.com/Gameslinx/Parallax-Continued). Parallax/Deferred may have version-dependent conflicts; do not bypass the solver. CI uses CKAN 1.36.4 and replays the checked-in version lock in a clean simulated instance.

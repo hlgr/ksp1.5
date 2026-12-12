@@ -2,14 +2,14 @@
   "spec_version": "v1.34",
   "identifier": "KSP15",
   "name": "KSP 1.5",
-  "abstract": "Full betterKSP graphics and gameplay with planetary colonies, without life support.",
+  "abstract": "Candidate KSP 1.12.5 modpack: colonies and modern graphics, without life support.",
   "author": [
     "hlgr",
     "LckyLke"
   ],
-  "version": "1.0.0",
+  "version": "0.2.0",
   "kind": "metapackage",
-  "license": "CC0-1.0",
+  "license": "CC0",
   "ksp_version_min": "1.12.5",
   "ksp_version_max": "1.12.5",
   "depends": [
@@ -23,7 +23,8 @@
       "name": "Harmony2"
     },
     {
-      "name": "KSPBurst"
+      "name": "KSPBurst-Full",
+      "min_version": "v1.7.4.11"
     },
     {
       "name": "BurstPQS"
@@ -42,6 +43,12 @@
     },
     {
       "name": "ParallaxContinued"
+    },
+    {
+      "name": "ParallaxContinued-Terrain-Textures"
+    },
+    {
+      "name": "ParallaxContinued-Planet-Textures"
     },
     {
       "name": "Deferred"
@@ -68,25 +75,22 @@
       "name": "Scatterer"
     },
     {
+      "name": "Scatterer-sunflare"
+    },
+    {
       "name": "EnvironmentalVisualEnhancements"
     },
     {
       "name": "AstronomersVisualPack"
     },
     {
-      "name": "AVP-8kTextures"
+      "name": "AVP-4kTextures"
     },
     {
       "name": "DistantObject"
     },
     {
       "name": "DistantObject-default"
-    },
-    {
-      "name": "PlanetShine"
-    },
-    {
-      "name": "PlanetShine-Config-Default"
     },
     {
       "name": "ReStock"
@@ -119,9 +123,6 @@
       "name": "TrackingStationEvolved"
     },
     {
-      "name": "NavballDockAlignIndCE"
-    },
-    {
       "name": "VABOrganizer"
     },
     {
@@ -147,9 +148,6 @@
     },
     {
       "name": "xScienceContinued"
-    },
-    {
-      "name": "ScienceAlert"
     },
     {
       "name": "SCANsat"
@@ -246,6 +244,29 @@
     },
     {
       "name": "KerbalPlanetaryBaseSystems"
+    }
+  ],
+  "conflicts": [
+    {
+      "name": "Kerbalism"
+    },
+    {
+      "name": "USI-LS"
+    },
+    {
+      "name": "UKS"
+    },
+    {
+      "name": "SimpleConstruction"
+    },
+    {
+      "name": "1ThousandSpecialPlanetPack-Textures"
+    },
+    {
+      "name": "CelestialHarmony"
+    },
+    {
+      "name": "MRKI"
     }
   ]
 }
