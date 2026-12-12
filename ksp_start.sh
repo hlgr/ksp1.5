@@ -113,23 +113,6 @@ if [[ ! -x "$proton_dir/proton" ]]; then
   [[ -x "$unpack/proton" ]] || { echo "Unexpected Proton archive layout."; exit 1; }
   mv -T -- "$unpack" "$proton_dir"
 fi
-# The GOG installers do not ship settings.cfg. Let KSP create its full
-# configuration, including the terrain presets, in the new staging directory.
-if [[ ! -f "$stage/settings.cfg" ]]; then
-  echo "Starting the new KSP installation once to generate settings.cfg."
-  echo "Wait for the main menu, then quit KSP to finish installation."
-  (
-    cd "$stage"
-    export WINEPREFIX="$root/prefix" GAMEID=umu-default STORE=gog PROTONPATH="$proton_dir"
-    if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
-      export __NV_PRIME_RENDER_OFFLOAD=1
-      export __GLX_VENDOR_LIBRARY_NAME=nvidia
-      export __VK_LAYER_NV_optimus=NVIDIA_only
-    fi
-    exec umu-run "$stage/KSP_x64.exe" -force-d3d11
-  )
-fi
-python3 "$script_dir/ksp_graphics.py" "$stage/settings.cfg"
 install -m 755 "$script_dir/launch.sh" "$root/launch.sh"
 # Keep the registered staging path valid; the stable path is a symlink.
 ln -sT "$stage" "$target"

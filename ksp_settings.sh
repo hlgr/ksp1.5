@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec python3 - "$@" <<'PYTHON'
 """Apply the tested graphics settings to a KSP-generated settings.cfg."""
 
 import argparse
@@ -56,7 +59,7 @@ def apply_graphics(path):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="ksp_settings.sh", description=__doc__)
     parser.add_argument(
         "settings",
         type=Path,
@@ -70,3 +73,4 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         parser.exit(1, f"Could not apply graphics settings: {error}\n")
     print(f"Graphics settings ready in {args.settings}")
+PYTHON
