@@ -7,7 +7,14 @@ registry, manifest, output = map(Path, sys.argv[1:])
 pack = json.loads(manifest.read_text())
 installed = json.loads(registry.read_text())["installed_modules"]
 modules = {key: value["source_module"] for key, value in installed.items()}
-missing = {d["name"] for d in pack["depends"]} - modules.keys()
+# KSPBurst-Full is a virtual identifier provided by the actual compiler.
+# Require the concrete compiler, not merely the Lite plugins, and retain
+# the exact version in the lock. CKAN already enforces the version bounds.
+satisfied = set(modules)
+compiler = modules.get("KSPBurst", {})
+if "KSPBurst-Full" in compiler.get("provides", []):
+    satisfied.add("KSPBurst-Full")
+missing = {d["name"] for d in pack["depends"]} - satisfied
 if missing:
     raise SystemExit("Missing requested mods: " + ", ".join(sorted(missing)))
 forbidden = {d["name"] for d in pack.get("conflicts", [])}
