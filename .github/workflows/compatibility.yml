@@ -18,7 +18,16 @@ jobs:
         run: |
           bash -n ksp_start.sh
           python3 -m json.tool ksp15.ckan >/dev/null
-          sudo apt-get update
+          # Microsoft packages are not needed for this Mono-based CI job.
+          # Disable only the runner's dedicated Microsoft source files (403 in previous run).
+          for source in /etc/apt/sources.list.d/*; do
+            [[ -f "$source" ]] || continue
+            case "$source" in *.list|*.sources) ;; *) continue ;; esac
+            if grep -Fq 'https://packages.microsoft.com/ubuntu/24.04/prod' "$source"; then
+              sudo mv -- "$source" "$source.disabled"
+            fi
+          done
+          sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get install -y shellcheck jq
           shellcheck -S warning ksp_start.sh
       - name: Install CKAN
