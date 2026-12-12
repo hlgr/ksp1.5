@@ -11,7 +11,7 @@
 
 ## GOG installation (development candidate, not released)
 
-Purchase KSP 1 and both DLCs (Making History and Breaking Ground) on GOG. In your GOG library download **Windows offline backup installers** for version 1.12.5.03190, ideally English, including every accompanying .bin file. Do not download the Linux version or Galaxy installer. Put all files in ~/Downloads/KSP (or supply a different directory as the first argument).
+Purchase KSP 1 and both DLCs (Making History and Breaking Ground) on GOG. In your GOG library download **Windows offline backup installers** for version 1.12.5.03190, ideally English, including every accompanying .bin file. Do not download the Linux version or Galaxy installer. Put all files in ~/Downloads (or supply a different directory as the first argument).
 
 Once a reviewed lock exists and a stable release is published, clone/download the entire release and run:
 
